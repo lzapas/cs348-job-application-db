@@ -2,6 +2,8 @@
 
 A Flask web application for tracking job applications, built for CS348 (Information Systems) at Purdue University, Fall 2026.
 
+**Live app:** http://104.197.24.242 (hosted on Google Cloud, see [Deployment](#deployment-google-cloud))
+
 ## Tech Stack
 
 | Component | Technology |
@@ -130,7 +132,7 @@ Run python demo_stage3.py to see each query's plan with and without these indexe
 
 ## Deployment (Google Cloud)
 
-The app and its SQLite database run together on one Google Cloud Compute Engine VM (e2-micro, Debian 12). `deploy_gcp.sh` sets it up:
+Live at **http://104.197.24.242**. The app and its SQLite database run together on one Google Cloud Compute Engine VM (e2-micro, Debian 12). `deploy_gcp.sh` sets it up:
 
 - **gunicorn** runs the Flask app as a service (restarts on crash and on reboot), listening only on 127.0.0.1.
 - **nginx** takes requests on port 80 and passes them to gunicorn.
@@ -174,6 +176,7 @@ Running it again pulls the latest code and restarts the app, keeping the data.
 | 1 | Stack installed, Hello World page, demo video | Complete |
 | 2 | Add/edit/delete interface and filtered report | Complete |
 | 3 | SQL injection, indexes, transactions, AI usage | Complete |
+| Extra credit | Deploy the app and database to a cloud provider | Complete (Google Cloud) |
 
 ## Author
 
