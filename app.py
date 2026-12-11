@@ -1,10 +1,13 @@
+import os
 import sqlite3
 from datetime import date
 
 from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 app = Flask(__name__)
-DATABASE = 'job_tracker.db'  # created by init_db.py
+# job_tracker.db (created by init_db.py) sits next to this file. An absolute path means
+# the app finds it no matter which folder the server is started from.
+DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'job_tracker.db')
 
 
 def get_db():
