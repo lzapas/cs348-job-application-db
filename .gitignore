@@ -10,6 +10,8 @@ venv/
 # Local database (recreated by python init_db.py)
 instance/
 *.db
+*.db-wal
+*.db-shm
 
 # Editor / OS
 .vscode/
