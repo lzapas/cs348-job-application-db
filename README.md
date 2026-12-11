@@ -143,7 +143,7 @@ Run python demo_stage3.py to see each query's plan with and without these indexe
 
 **How I verified the output:**
 - After each step I ran the app, tested the feature in the browser, and read through the code until I understood it.
-- Checked with that each index is actually used, and that the queries fall back to full table scans without them.
+- Checked with EXPLAIN QUERY PLAN that each index is actually used, and that the queries fall back to full table scans without them.
 - Tried SQL injection inputs myself (in a job title and in the report URL) and confirmed they were stored or compared as plain values.
 - Example of a mistake that was caught: the first version of demo_stage3.py printed the same query plans with and without the indexes. The output didn't make sense, and the cause turned out to be sqlite3 reusing a cached query plan, so the script was fixed to use a new connection.
 
