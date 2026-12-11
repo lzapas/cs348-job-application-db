@@ -37,6 +37,28 @@ CREATE TABLE applications (
     notes        TEXT
 );
 
+-- Indexes (Stage 3).
+-- Already indexed without any extra work:
+--   * every "id INTEGER PRIMARY KEY": the table is stored sorted by id
+--     (edit/delete pages: WHERE id = ?; statuses dropdown: ORDER BY id)
+--   * every "name ... UNIQUE": SQLite builds an automatic index
+--     (companies and job_types dropdowns: ORDER BY name)
+-- The indexes below are for the applications table.
+
+-- Applications list: ORDER BY date_applied DESC (read the index backwards, no sort step)
+-- Report: date range filter (date_applied >= :date_from / <= :date_to)
+CREATE INDEX idx_applications_date_applied ON applications(date_applied);
+
+-- Report: salary range filter (salary >= :salary_min / <= :salary_max)
+CREATE INDEX idx_applications_salary ON applications(salary);
+
+-- Report: company / status / job type dropdown filters (company_id = :company_id, etc.)
+-- They also speed up foreign key checks: deleting a company has to look for
+-- applications that still reference it, which is a full scan without these.
+CREATE INDEX idx_applications_company_id  ON applications(company_id);
+CREATE INDEX idx_applications_status_id   ON applications(status_id);
+CREATE INDEX idx_applications_job_type_id ON applications(job_type_id);
+
 -- Sample data. Lookup rows go first, because applications reference them.
 -- Statuses are inserted in pipeline order, so ORDER BY id gives that order.
 INSERT INTO statuses (name) VALUES

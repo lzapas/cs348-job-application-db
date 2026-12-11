@@ -7,6 +7,10 @@ with open('schema.sql') as f:
     conn.executescript(f.read())  # runs every statement in the file
 conn.commit()
 
+# WAL mode: readers see a snapshot and don't block the writer (and vice versa).
+# Saved in the database file, so every later connection uses it too.
+conn.execute('PRAGMA journal_mode = WAL')
+
 # Check: list each application with its company/status/type names instead of ids
 rows = conn.execute("""
     SELECT a.date_applied, c.name, a.job_title, s.name, jt.name, a.salary

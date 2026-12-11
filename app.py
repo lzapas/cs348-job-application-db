@@ -164,6 +164,10 @@ def report():
     where = 'WHERE ' + ' AND '.join(conditions) if conditions else ''
 
     db = get_db()
+    # Run both queries in one transaction so they see the same snapshot of the data.
+    # Without this, another user could save a change between the two SELECTs and the
+    # stats (e.g. total) would not match the rows shown. SQLite transactions are SERIALIZABLE.
+    db.execute('BEGIN')
     rows = db.execute(f"""
         SELECT a.date_applied, a.job_title, a.salary,
                c.name AS company, s.name AS status, jt.name AS job_type
@@ -187,6 +191,7 @@ def report():
         JOIN statuses s ON s.id = a.status_id
         {where}
     """, params).fetchone()
+    db.commit()  # ends the read transaction (nothing was changed)
 
     return render_template('report.html', rows=rows, stats=stats, args=request.args,
                            **dropdown_options())
