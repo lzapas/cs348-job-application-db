@@ -128,6 +128,25 @@ Run python demo_stage3.py to see each query's plan with and without these indexe
 - **Isolation level**: SQLite transactions are always SERIALIZABLE; there is no weaker level to choose. It allows one writer at a time (a second writer waits up to 5 seconds, the sqlite3 default timeout).
 - **WAL mode** (init_db.py): readers see a snapshot and don't block the writer, and the writer doesn't block readers.
 
+## Deployment (Google Cloud)
+
+The app and its SQLite database run together on one Google Cloud Compute Engine VM (e2-micro, Debian 12). `deploy_gcp.sh` sets it up:
+
+- **gunicorn** runs the Flask app as a service (restarts on crash and on reboot), listening only on 127.0.0.1.
+- **nginx** takes requests on port 80 and passes them to gunicorn.
+- The app runs as a separate `jobtracker` user with no login shell, not as root.
+- SQLite is a file on the VM's disk, so there is no database port open to the internet.
+- Flask's debug mode is never used on the server, and security updates install automatically.
+
+To deploy: create the VM with HTTP traffic allowed, open SSH from the Google Cloud console, then run:
+
+```bash
+curl -O https://raw.githubusercontent.com/lzapas/cs348-job-application-db/main/deploy_gcp.sh
+bash deploy_gcp.sh
+```
+
+Running it again pulls the latest code and restarts the app, keeping the data.
+
 ## AI Usage
 
 **Tool used:** Claude Code (the AI coding assistant, in the VS Code extension). No other AI tools were used.
@@ -137,6 +156,7 @@ Run python demo_stage3.py to see each query's plan with and without these indexe
 - Writing the code step by step with me: the Flask routes, the SQL queries, the templates, and init_db.py.
 - Stage 2: rebuilding the app from SQLAlchemy into plain SQL so every query is visible and easy to explain.
 - Stage 3: choosing indexes from the queries the app actually runs, adding the report transaction and WAL mode, and writing demo_stage3.py.
+- Extra credit: writing deploy_gcp.sh and testing it in a Debian 12 Docker container before running it on Google Cloud.
 - Explaining concepts as we went (prepared statements, indexes and query plans, transactions and isolation levels).
 
 **What I decided:** the app idea, the tables (including separate lookup tables for companies, statuses and job types), and what the report filters on and calculates.
